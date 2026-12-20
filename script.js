@@ -7,21 +7,133 @@
     cabinet: "Our Cabinet", events: "Events", gallery: "Gallery",
     alumni: "Alumni", contact: "Contact"
   };
-  function showPage() {
-    const requested = window.location.hash.slice(1).toLowerCase();
-    const id = PAGES.includes(requested) ? requested : "home";
-    document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === `page-${id}`));
-    document.querySelectorAll(".nav-links a").forEach(link => {
+  const nav = document.getElementById("primaryNavigation");
+  const navToggle = document.getElementById("navToggle");
+  const navLinks = document.querySelectorAll(".nav-links a");
+  const revealSelector = ".about-content,.president-content,.cabinet-card,.events-heading,.event-card,.event-folder-card,.gallery-heading,.gallery-item,.alumni-heading,.alumni-card,.contact-heading,.contact-info,.contact-form";
+  let revealObserver = null;
+
+  function revealActivePage() {
+    const activePage = document.querySelector(".page.active");
+    if (!activePage) return;
+    const targets = activePage.querySelectorAll(revealSelector);
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      targets.forEach(target => target.classList.add("is-visible"));
+      return;
+    }
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+    }
+    targets.forEach(target => {
+      if (target.classList.contains("scroll-reveal")) return;
+      target.classList.add("scroll-reveal");
+      if (target.getBoundingClientRect().top < window.innerHeight * 0.95) {
+        target.classList.add("is-visible");
+      } else {
+        revealObserver.observe(target);
+      }
+    });
+  }
+
+  function setActiveLink(id) {
+    navLinks.forEach(link => {
       const active = link.getAttribute("href") === `#${id}`;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
+  }
+
+  function closeNavigation() {
+    if (!nav || !navToggle) return;
+    nav.classList.remove("is-open");
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.setAttribute("aria-label", "Open navigation menu");
+  }
+
+  function showPage() {
+    const requested = window.location.hash.slice(1).toLowerCase();
+    const id = PAGES.includes(requested) ? requested : "home";
+    document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === `page-${id}`));
+    setActiveLink(id);
+    revealActivePage();
     document.title = `${pageTitle[id]} | The Debating Club | University of Agriculture Faisalabad`;
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    closeNavigation();
   }
   window.addEventListener("hashchange", showPage);
   window.addEventListener("DOMContentLoaded", showPage, { once: true });
   showPage();
+
+  if (nav && navToggle) {
+    navToggle.addEventListener("click", function () {
+      const open = nav.classList.toggle("is-open");
+      navToggle.setAttribute("aria-expanded", String(open));
+      navToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    });
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a")) closeNavigation();
+    });
+  }
+
+  window.addEventListener("scroll", function () {
+    const activePage = document.querySelector(".page.active");
+    const activeSection = activePage && activePage.querySelector("section[id]");
+    if (activeSection) setActiveLink(activeSection.id);
+  }, { passive: true });
+
+  const main = document.querySelector("main");
+  if (main && "MutationObserver" in window) {
+    new MutationObserver(revealActivePage).observe(main, { childList: true, subtree: true });
+  }
+
+  const welcome = document.getElementById("welcomeScreen");
+  if (welcome) {
+    const seenKey = "tdc-welcome-seen";
+    let seen = false;
+    try { seen = sessionStorage.getItem(seenKey) === "true"; } catch (error) {
+      console.warn("Welcome screen session storage is unavailable.", error);
+    }
+
+    document.querySelectorAll("[data-logo]").forEach(image => {
+      image.addEventListener("load", function () {
+        image.parentElement.classList.add("logo-available");
+      }, { once: true });
+      image.addEventListener("error", function () {
+        if (image.closest(".welcome-logo")) image.parentElement.classList.add("logo-unavailable");
+        else image.remove();
+      }, { once: true });
+      fetch(image.dataset.logo, { method: "HEAD" }).then(function (response) {
+        if (response.ok) image.src = image.dataset.logo;
+      }).catch(function (error) {
+        console.warn("A club logo could not be checked.", error);
+      });
+    });
+
+    if (!seen) {
+      try { sessionStorage.setItem(seenKey, "true"); } catch (error) {
+        console.warn("Welcome screen session storage is unavailable.", error);
+      }
+      welcome.hidden = false;
+      const dismiss = function () {
+        if (welcome.hidden || welcome.classList.contains("is-closing")) return;
+        welcome.classList.add("is-closing");
+        window.setTimeout(function () {
+          welcome.hidden = true;
+          welcome.classList.remove("is-closing");
+        }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350);
+        window.clearTimeout(welcome.dismissTimer);
+      };
+      welcome.dismissTimer = window.setTimeout(dismiss, 4000);
+      document.getElementById("welcomeExplore").addEventListener("click", dismiss);
+      document.getElementById("welcomeSkip").addEventListener("click", dismiss);
+    }
+  }
 
   const form = document.getElementById("contactForm");
   if (form) {

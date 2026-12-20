@@ -18,3 +18,9 @@ Thumbs.db
 *.log
 serviceAccountKey.json
 firebase-adminsdk*.json
+.vercel
+.env*
+
+style.css.backup
+*.zip
+*.lnk
