@@ -18,8 +18,13 @@ service firebase.storage {
       allow create, update: if activeAdmin()
         && (request.auth.uid == ownerUid || mainAdmin())
         && request.resource != null
-        && request.resource.size < 14 * 1024 * 1024
-        && request.resource.contentType.matches('image/(jpeg|png|gif|webp|avif)');
+        && (
+          (request.resource.contentType.matches('image/(jpeg|png|gif|webp|avif)')
+            && request.resource.size < 14 * 1024 * 1024)
+          ||
+          (request.resource.contentType.matches('video/(mp4|webm)')
+            && request.resource.size < 100 * 1024 * 1024)
+        );
       allow delete: if activeAdmin() && (request.auth.uid == ownerUid || mainAdmin());
     }
   }

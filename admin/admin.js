@@ -31,6 +31,13 @@ const storage = getStorage(app);
 const $ = (id) => document.getElementById(id);
 const ROLE_LABELS = { main: "Main Admin", president: "President", gs: "General Secretary" };
 const NAV = ["dashboard", "announcements", "events", "gallery", "cabinet", "accounts", "log"];
+const EVENT_OPTIONS = [
+  ["general-meeting", "General Meeting"],
+  ["zauq-e-bayan", "Zauq-e-Bayan – In House Declamation Contest"],
+  ["marka-e-haq", "Marka-e-Haq – All Faisalabad Bilingual Declamation Contest"],
+  ["andaz-e-bayan", "Andaz-e-Bayan – All Pakistan Bilingual Declamation Contest and Punjabi Natara"],
+  ["riwayat", "Riwayat – All Pakistan Conventional Debating Championship"]
+];
 const SECTIONS = {
   dashboard: { title: "Dashboard", icon: "▦" },
   announcements: {
@@ -44,6 +51,7 @@ const SECTIONS = {
   events: {
     title: "Events", icon: "▣", collection: "events", single: "Event",
     fields: [
+      { key: "eventKey", label: "Event folder", type: "select", options: EVENT_OPTIONS, required: true },
       { key: "title", label: "Event name", type: "text", required: true },
       { key: "date", label: "Event date", type: "date", required: true },
       { key: "venue", label: "Venue", type: "text" },
@@ -54,10 +62,11 @@ const SECTIONS = {
   gallery: {
     title: "Gallery", icon: "▧", collection: "gallery", single: "Gallery item",
     fields: [
+      { key: "eventKey", label: "Event folder", type: "select", options: [["","General Gallery (not an event)"], ...EVENT_OPTIONS] },
       { key: "title", label: "Caption", type: "text", required: true },
-      { key: "type", label: "Media type", type: "select", options: [["Photo","Photo"],["Video link","Video link"]], required: true },
-      { key: "url", label: "Media URL (or upload a file)", type: "url" },
-      { key: "mediaFile", label: "Upload image (optional; max 14 MiB)", type: "file", accept: ".jpg,.jpeg,.png,.gif,.webp,.avif,image/jpeg,image/png,image/gif,image/webp,image/avif" },
+      { key: "type", label: "Media type", type: "select", options: [["Photo","Photo"],["Video upload","Video upload"],["Video link","Video link"]], required: true },
+      { key: "url", label: "Media URL (for video links; optional if uploading)", type: "url" },
+      { key: "mediaFile", label: "Upload photo or video (photo max 14 MiB; video max 100 MiB)", type: "file", accept: ".jpg,.jpeg,.png,.gif,.webp,.avif,.mp4,.webm,image/jpeg,image/png,image/gif,image/webp,image/avif,video/mp4,video/webm" },
       { key: "published", label: "Visibility", type: "select", options: [["true","Published"],["false","Draft"]], required: true }
     ]
   },
@@ -313,8 +322,8 @@ function tableColumns(section) {
     {label:"Status",render:x=>statusBadge(x.published)}
   ];
   if (section === "gallery") return [
-    {label:"Preview",render:x=>x.type==="Photo" ? (validHttpsUrl(x.url || "") ? `<img class="thumb" src="${text(x.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "—") : `<span class="badge grey">Video</span>`},
-    {label:"Caption",render:x=>text(x.title)},
+    {label:"Preview",render:x=>x.type==="Photo" ? (validHttpsUrl(x.url || "") ? `<img class="thumb" src="${text(x.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "—") : `<span class="badge grey">${x.type==="Video upload" ? "Uploaded video" : "Video link"}</span>`},
+    {label:"Caption",render:x=>`<strong>${text(x.title)}</strong><small>${text(EVENT_OPTIONS.find(([key])=>key===x.eventKey)?.[1] || "General Gallery")}</small>`},
     {label:"Status",render:x=>statusBadge(x.published)}
   ];
   if (section === "cabinet") return [
@@ -388,16 +397,24 @@ async function saveRecord(event) {
     const mediaFile = form.get("mediaFile");
     const photoFile = form.get("photoFile");
     if (section === "gallery") {
-      if (!["Photo", "Video link"].includes(payload.type)) throw new Error("Choose a valid media type.");
+      if (!["Photo", "Video upload", "Video link"].includes(payload.type)) throw new Error("Choose a valid media type.");
       if (payload.url && !validHttpsUrl(payload.url)) throw new Error("Enter a valid secure https:// media URL.");
-      if (mediaFile && mediaFile.size && payload.type !== "Photo") throw new Error("Upload a file only for Photo items. Use a video URL for video links.");
-      if ((!payload.url || !validHttpsUrl(payload.url)) && !(mediaFile && mediaFile.size)) throw new Error("Provide a valid https:// media URL or upload an image.");
+      if (mediaFile && mediaFile.size) {
+        if (payload.type === "Photo") await validateImageFile(mediaFile);
+        else if (payload.type === "Video upload") validateVideoFile(mediaFile);
+        else throw new Error("For Video link, paste a secure video URL instead of uploading a file.");
+      }
+      if (payload.type === "Video link" && (!payload.url || !validHttpsUrl(payload.url))) throw new Error("Paste a valid https:// Instagram, Facebook or TikTok video link.");
+      if (payload.type !== "Video link" && !(mediaFile && mediaFile.size) && (!payload.url || !validHttpsUrl(payload.url))) throw new Error("Upload a media file or provide a valid secure URL.");
     }
     if (section === "cabinet" && payload.photoURL && !validHttpsUrl(payload.photoURL)) throw new Error("Enter a valid secure https:// photo URL.");
     const selectedFile = section === "gallery" ? mediaFile : section === "cabinet" ? photoFile : null;
     if (selectedFile && selectedFile.size) {
-      if (selectedFile.size >= 14 * 1024 * 1024) throw new Error("Files must be smaller than 14 MiB.");
-      await validateImageFile(selectedFile);
+      const isVideo = section === "gallery" && payload.type === "Video upload";
+      const maxBytes = isVideo ? 100 * 1024 * 1024 : 14 * 1024 * 1024;
+      if (selectedFile.size >= maxBytes) throw new Error(`Files must be smaller than ${isVideo ? "100 MiB" : "14 MiB"}.`);
+      if (isVideo) validateVideoFile(selectedFile);
+      else await validateImageFile(selectedFile);
       oldStoragePathForCleanup = editingId ? ((records[section] || []).find(x => x.id === editingId)?.storagePath || "") : "";
       const uploaded = await uploadClubMedia(selectedFile, section);
       uploadedStoragePath = uploaded.path;
@@ -455,6 +472,13 @@ async function saveRecord(event) {
     $("modalError").textContent = error.message || "Could not save this record.";
   } finally { setBusy(button,false); }
 }
+function validateVideoFile(file) {
+  const allowedTypes = new Set(["video/mp4", "video/webm"]);
+  if (!allowedTypes.has(file.type)) throw new Error("Use an MP4 or WebM video.");
+  const name = String(file.name || "").toLowerCase();
+  if (!(name.endsWith(".mp4") || name.endsWith(".webm"))) throw new Error("Video file extension must be .mp4 or .webm.");
+}
+
 async function validateImageFile(file) {
   const allowedTypes = new Set(["image/jpeg", "image/png", "image/gif", "image/webp", "image/avif"]);
   if (!allowedTypes.has(file.type)) throw new Error("Use a JPG, PNG, GIF, WebP or AVIF image.");
