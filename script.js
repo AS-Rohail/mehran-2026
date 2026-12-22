@@ -7,6 +7,16 @@
     cabinet: "Our Cabinet", events: "Events", gallery: "Gallery",
     alumni: "Alumni", contact: "Contact"
   };
+  let seoPages = {};
+  const metadataElement = document.getElementById("seoPageMetadata");
+  if (metadataElement && metadataElement.textContent.trim()) {
+    try {
+      seoPages = JSON.parse(metadataElement.textContent);
+    } catch (error) {
+      console.error("Page SEO metadata could not be read.", error);
+    }
+  }
+  const pageByPath = Object.fromEntries(PAGES.map(id => [seoPages[id] && seoPages[id].path || `#${id}`, id]));
   const nav = document.getElementById("primaryNavigation");
   const navToggle = document.getElementById("navToggle");
   const navLinks = document.querySelectorAll(".nav-links a");
@@ -43,10 +53,36 @@
 
   function setActiveLink(id) {
     navLinks.forEach(link => {
-      const active = link.getAttribute("href") === `#${id}`;
+      const active = link.getAttribute("href") === (seoPages[id] && seoPages[id].path || `#${id}`);
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
+  }
+
+  function getPageIdFromLocation() {
+    const requestedHash = window.location.hash.slice(1).toLowerCase();
+    if (PAGES.includes(requestedHash)) return requestedHash;
+    const pathname = window.location.pathname.replace(/\.html$/i, "").replace(/\/+$/, "") || "/";
+    return pageByPath[pathname] || "home";
+  }
+
+  function updatePageMetadata(id) {
+    const metadata = seoPages[id];
+    document.title = metadata ? metadata.title : `${pageTitle[id]} | The Debating Club | University of Agriculture Faisalabad`;
+    if (!metadata) return;
+    const canonical = `https://the-debating-club-uaf.vercel.app${metadata.path === "/" ? "/" : metadata.path}`;
+    const setContent = (selector, content) => {
+      const element = document.querySelector(selector);
+      if (element) element.setAttribute("content", content);
+    };
+    setContent('meta[name="description"]', metadata.description);
+    setContent('meta[property="og:title"]', metadata.title);
+    setContent('meta[property="og:description"]', metadata.description);
+    setContent('meta[property="og:url"]', canonical);
+    setContent('meta[name="twitter:title"]', metadata.title);
+    setContent('meta[name="twitter:description"]', metadata.description);
+    const canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (canonicalLink) canonicalLink.setAttribute("href", canonical);
   }
 
   function closeNavigation() {
@@ -57,16 +93,16 @@
   }
 
   function showPage() {
-    const requested = window.location.hash.slice(1).toLowerCase();
-    const id = PAGES.includes(requested) ? requested : "home";
+    const id = getPageIdFromLocation();
     document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === `page-${id}`));
     setActiveLink(id);
     revealActivePage();
-    document.title = `${pageTitle[id]} | The Debating Club | University of Agriculture Faisalabad`;
+    updatePageMetadata(id);
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     closeNavigation();
   }
   window.addEventListener("hashchange", showPage);
+  window.addEventListener("popstate", showPage);
   window.addEventListener("DOMContentLoaded", showPage, { once: true });
   showPage();
 

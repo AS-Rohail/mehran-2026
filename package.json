@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "description": "The Debating Club UAF website and Firebase admin dashboard",
   "scripts": {
-    "check": "node scripts/check-project.mjs"
+    "build": "node scripts/build-static.mjs",
+    "check": "node scripts/check-project.mjs",
+    "check:seo": "node scripts/check-seo-build.mjs"
   }
 }

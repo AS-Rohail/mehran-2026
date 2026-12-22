@@ -4,23 +4,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
 
-    <title>The Debating Club | University of Agriculture Faisalabad</title>
+    <title>The Debating Club UAF | University of Agriculture Faisalabad</title>
 
-    <meta name="description" content="Official website of The Debating Club, University of Agriculture Faisalabad, Pakistan.">
+    <meta name="description" content="Discover The Debating Club UAF at the University of Agriculture Faisalabad: debate competitions, declamation, club events, cabinet, alumni and activities.">
+    <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#7F1A1A">
     <meta name="color-scheme" content="light">
 
     <meta property="og:type" content="website">
-    <meta property="og:title" content="The Debating Club | University of Agriculture Faisalabad">
-    <meta property="og:description" content="Official website of The Debating Club, University of Agriculture Faisalabad, Pakistan.">
+    <meta property="og:site_name" content="The Debating Club UAF">
+    <meta property="og:title" content="The Debating Club UAF | University of Agriculture Faisalabad">
+    <meta property="og:description" content="Discover The Debating Club UAF at the University of Agriculture Faisalabad: debate competitions, declamation, club events, cabinet, alumni and activities.">
+    <meta property="og:url" content="https://the-debating-club-uaf.vercel.app/">
+    <meta property="og:image" content="https://the-debating-club-uaf.vercel.app/images/logos/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Debating Club UAF logo">
     <meta property="og:locale" content="en_PK">
 
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="The Debating Club | University of Agriculture Faisalabad">
-    <meta name="twitter:description" content="A platform for dialogue, critical thinking, leadership and meaningful expression at UAF.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Debating Club UAF | University of Agriculture Faisalabad">
+    <meta name="twitter:description" content="Discover The Debating Club UAF at the University of Agriculture Faisalabad: debate competitions, declamation, club events, cabinet, alumni and activities.">
+    <meta name="twitter:image" content="https://the-debating-club-uaf.vercel.app/images/logos/og-image.png">
 
+    <link rel="canonical" href="https://the-debating-club-uaf.vercel.app/">
+    <link rel="icon" type="image/png" sizes="32x32" href="images/logos/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="images/logos/favicon-512.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/logos/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script id="seoPageMetadata" type="application/json"></script>
+    <script id="seoStructuredData" type="application/ld+json"></script>
 </head>
 
 <body>
@@ -28,21 +46,21 @@
     <section id="welcomeScreen" class="welcome-screen" hidden aria-labelledby="welcomeTitle">
         <div class="welcome-content">
             <div class="welcome-logos" aria-label="University, student organization and club logos">
-                <span class="welcome-logo">
-                    <img data-logo="images/logos/uaf_png.jpeg" alt="University of Agriculture Faisalabad logo">
+                <span class="welcome-logo logo-badge logo-badge-uaf">
+                    <img data-logo="images/logos/logo-uaf.png" width="398" height="440" alt="University of Agriculture Faisalabad logo">
                     <span aria-hidden="true">UAF</span>
                 </span>
-                <span class="welcome-logo">
-                    <img data-logo="images/logos/sto_png.png" alt="Student organization logo">
+                <span class="welcome-logo logo-badge logo-badge-sto">
+                    <img data-logo="images/logos/logo-sto.png" width="451" height="302" alt="Student organization logo">
                     <span aria-hidden="true">STO</span>
                 </span>
-                <span class="welcome-logo">
-                    <img data-logo="images/logos/debating-club.png" alt="The Debating Club logo">
+                <span class="welcome-logo logo-badge logo-badge-club">
+                    <img data-logo="images/logos/logo-debating-club.png" width="640" height="475" alt="The Debating Club logo">
                     <span aria-hidden="true">TDC</span>
                 </span>
             </div>
             <p class="welcome-university">University of Agriculture Faisalabad</p>
-            <h1 id="welcomeTitle">WELCOME TO THE DEBATING CLUB</h1>
+            <p id="welcomeTitle" class="welcome-title">WELCOME TO THE DEBATING CLUB</p>
             <p class="welcome-subtitle">Explore Our Club Activities</p>
             <button id="welcomeExplore" class="welcome-explore" type="button">EXPLORE</button>
             <button id="welcomeSkip" class="welcome-skip" type="button">Skip</button>
@@ -52,10 +70,19 @@
     <!-- HEADER / NAVIGATION -->
     <header class="site-header">
         <nav class="navbar">
-            <a href="#home" class="header-brand" aria-label="The Debating Club home">
-                <span class="header-brand-logo">UAF<img data-logo="images/logos/uaf_png.jpeg" alt="University of Agriculture Faisalabad logo"></span>
-                <span class="header-brand-logo">STO<img data-logo="images/logos/sto_png.png" alt="Student organization logo"></span>
-                <span class="header-brand-logo">TDC<img data-logo="images/logos/debating-club.png" alt="The Debating Club logo"></span>
+            <a href="/" class="header-brand" aria-label="The Debating Club home">
+                <span class="header-brand-logo logo-badge logo-badge-uaf">
+                    <img data-logo="images/logos/logo-uaf.png" width="398" height="440" alt="University of Agriculture Faisalabad logo">
+                    <span aria-hidden="true">UAF</span>
+                </span>
+                <span class="header-brand-logo logo-badge logo-badge-sto">
+                    <img data-logo="images/logos/logo-sto.png" width="451" height="302" alt="Student organization logo">
+                    <span aria-hidden="true">STO</span>
+                </span>
+                <span class="header-brand-logo logo-badge logo-badge-club">
+                    <img data-logo="images/logos/logo-debating-club.png" width="640" height="475" alt="The Debating Club logo">
+                    <span aria-hidden="true">TDC</span>
+                </span>
             </a>
 
             <button id="navToggle" class="nav-toggle" type="button" aria-label="Open navigation menu" aria-controls="primaryNavigation" aria-expanded="false">
@@ -63,16 +90,16 @@
             </button>
 
             <ul id="primaryNavigation" class="nav-links">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About Us</a></li>
-                <li><a href="#president">President</a></li>
-                <li><a href="#cabinet">Our Cabinet</a></li>
-                <li><a href="#events">Events</a></li>
-                <li><a href="#gallery">Gallery</a></li>
-                <li><a href="#alumni">Alumni</a></li>
-                <li><a href="#contact">Contact</a></li>
+                <li><a href="/">Home</a></li>
+                <li><a href="/about">About Us</a></li>
+                <li><a href="/president">President</a></li>
+                <li><a href="/cabinet">Our Cabinet</a></li>
+                <li><a href="/events">Events</a></li>
+                <li><a href="/gallery">Gallery</a></li>
+                <li><a href="/alumni">Alumni</a></li>
+                <li><a href="/contact">Contact</a></li>
+                <li class="registration-menu-item"><a href="https://forms.gle/nJf893fp9x8PGvBw7" class="registration-link" target="_blank" rel="noopener noreferrer">Registration</a></li>
             </ul>
-            <a href="https://forms.gle/nJf893fp9x8PGvBw7" class="registration-link" target="_blank" rel="noopener noreferrer">Registration</a>
         </nav>
     </header>
 
@@ -97,7 +124,7 @@
                         Empowering young minds through dialogue, critical thinking, leadership and the power of meaningful expression.
                     </p>
 
-                    <a href="#about" class="hero-button">
+                    <a href="/about" class="hero-button">
                         EXPLORE OUR CLUB
                     </a>
 
@@ -127,7 +154,7 @@
                         Our mission is to shape the leaders and thinkers of tomorrow—confident in expression, strong in thought, and courageous in conviction.
                     </p>
 
-                    <a href="#events" class="about-button">
+                    <a href="/events" class="about-button">
                         DISCOVER OUR ACTIVITIES
                     </a>
 
@@ -518,6 +545,10 @@
     <footer class="footer">
         <div class="footer-container">
             <div class="footer-about">
+                <span class="footer-logo logo-badge logo-badge-club">
+                    <img data-logo="images/logos/logo-debating-club.png" width="640" height="475" alt="The Debating Club logo" loading="lazy" decoding="async">
+                    <span aria-hidden="true">TDC</span>
+                </span>
                 <h3>THE DEBATING CLUB</h3>
                 <p>University of Agriculture Faisalabad</p>
                 <p>Empowering voices, inspiring minds and creating future leaders.</p>

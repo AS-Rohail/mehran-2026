@@ -1,0 +1,42 @@
+{
+  "home": {
+    "path": "/",
+    "title": "The Debating Club UAF | University of Agriculture Faisalabad",
+    "description": "Discover The Debating Club UAF at the University of Agriculture Faisalabad, with debate competitions, declamation, club events and student activities."
+  },
+  "about": {
+    "path": "/about",
+    "title": "About Us | The Debating Club UAF",
+    "description": "Learn about the University of Agriculture Faisalabad Debating Club, its community, and opportunities to develop public speaking and critical thinking."
+  },
+  "president": {
+    "path": "/president",
+    "title": "Club President | The Debating Club UAF",
+    "description": "Meet the President of The Debating Club at the University of Agriculture Faisalabad and learn about the club's student leadership."
+  },
+  "cabinet": {
+    "path": "/cabinet",
+    "title": "Our Cabinet | The Debating Club UAF",
+    "description": "Meet the cabinet and student leaders supporting debate, declamation and activities at The Debating Club UAF."
+  },
+  "events": {
+    "path": "/events",
+    "title": "Debate Events in Faisalabad | The Debating Club UAF",
+    "description": "Explore UAF debate competitions, declamation contests and debating events in Faisalabad hosted or shared by The Debating Club."
+  },
+  "gallery": {
+    "path": "/gallery",
+    "title": "Club Gallery | The Debating Club UAF",
+    "description": "Browse photos and videos from debate competitions, declamation contests and student activities at The Debating Club UAF."
+  },
+  "alumni": {
+    "path": "/alumni",
+    "title": "Alumni | The Debating Club UAF",
+    "description": "Discover the alumni community of The Debating Club at the University of Agriculture Faisalabad and stay connected with the club."
+  },
+  "contact": {
+    "path": "/contact",
+    "title": "Contact The Debating Club UAF",
+    "description": "Contact The Debating Club at the University of Agriculture Faisalabad about membership, debate events, declamation and club activities."
+  }
+}
